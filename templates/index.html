@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Job Search Hub</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}" />
+  </head>
+  <body>
+    <main class="container">
+      <h1>Job Search Hub</h1>
+      <p>Search multiple platforms, then track where you applied.</p>
+
+      <section class="card">
+        <h2>Find jobs across platforms</h2>
+        <form method="post" action="/">
+          <label>Role / Keywords</label>
+          <input name="query" value="{{ query }}" required placeholder="e.g. Backend Engineer" />
+
+          <label>Location</label>
+          <input name="location" value="{{ location }}" required placeholder="e.g. New York" />
+
+          <button type="submit">Search</button>
+        </form>
+
+        {% if links %}
+        <div class="results">
+          <h3>Search links</h3>
+          <ul>
+            {% for link in links %}
+            <li><a href="{{ link.url }}" target="_blank" rel="noreferrer">{{ link.platform }}</a></li>
+            {% endfor %}
+          </ul>
+        </div>
+        {% endif %}
+      </section>
+
+      <section class="card">
+        <h2>Save a role to track</h2>
+        <form method="post" action="{{ url_for('create_application') }}">
+          <label>Role</label>
+          <input name="role" required />
+
+          <label>Company</label>
+          <input name="company" required />
+
+          <label>Platform</label>
+          <input name="platform" required placeholder="LinkedIn / Indeed / etc" />
+
+          <label>Link (optional)</label>
+          <input name="link" type="url" />
+
+          <label>Notes (optional)</label>
+          <textarea name="notes"></textarea>
+
+          <button type="submit">Save role</button>
+        </form>
+      </section>
+
+      <section class="card">
+        <h2>Application tracker</h2>
+        {% if applications %}
+        <table>
+          <thead>
+            <tr>
+              <th>Role</th>
+              <th>Company</th>
+              <th>Platform</th>
+              <th>Status</th>
+              <th>Link</th>
+              <th>Notes</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for app in applications %}
+            <tr>
+              <td>{{ app.role }}</td>
+              <td>{{ app.company }}</td>
+              <td>{{ app.platform }}</td>
+              <td>
+                <form method="post" action="{{ url_for('update_status', app_id=app.id) }}">
+                  <select name="status" onchange="this.form.submit()">
+                    {% for status in ['Saved', 'Applied', 'Interviewing', 'Offer', 'Rejected'] %}
+                    <option value="{{ status }}" {% if status == app.status %}selected{% endif %}>{{ status }}</option>
+                    {% endfor %}
+                  </select>
+                </form>
+              </td>
+              <td>
+                {% if app.link %}
+                <a href="{{ app.link }}" target="_blank">Open</a>
+                {% else %}
+                -
+                {% endif %}
+              </td>
+              <td>{{ app.notes or '-' }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        {% else %}
+        <p>No saved roles yet.</p>
+        {% endif %}
+      </section>
+    </main>
+  </body>
+</html>
